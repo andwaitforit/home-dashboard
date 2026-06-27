@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background:#EFEBE3; }
+  image-slot { width: 100%; height: 100%; display: block; }
+</style>
+</helmet>
+
+<div style="width:1920px; height:1080px; background:#EFEBE3; padding:48px; display:flex; gap:40px; overflow:hidden;">
+
+  <!-- LEFT RAIL -->
+  <div style="width:556px; display:flex; flex-direction:column; gap:36px; min-height:0;">
+
+    <!-- Clock -->
+    <div style="background:#FCFBF8; border-radius:30px; padding:38px 40px; box-shadow:0 1px 2px rgba(60,53,46,.04), 0 14px 36px rgba(60,53,46,.05);">
+      <div style="font-size:15px; font-weight:600; letter-spacing:.04em; color:#C17A5B; text-transform:uppercase;">{{ greeting }}</div>
+      <div style="display:flex; align-items:baseline; gap:14px; margin-top:8px;">
+        <div style="font-family:'Newsreader',serif; font-weight:300; font-size:104px; line-height:.92; color:#37322B;">{{ timeStr }}</div>
+        <div style="font-family:'Newsreader',serif; font-size:30px; color:#A39A8C;">{{ ampm }}</div>
+      </div>
+      <div style="font-size:21px; color:#7C7464; margin-top:10px; font-weight:500;">{{ dateStr }}</div>
+    </div>
+
+    <!-- Weather -->
+    <div style="background:#FCFBF8; border-radius:30px; padding:32px 36px; box-shadow:0 1px 2px rgba(60,53,46,.04), 0 14px 36px rgba(60,53,46,.05);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:13px; font-weight:700; letter-spacing:.12em; color:#A8A092; text-transform:uppercase;">Weather</div>
+        <div style="font-size:15px; font-weight:600; color:#7C7464;">{{ wxPlace }}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:22px; margin:18px 0 22px;">
+        <div style="flex:none;">{{ currentIcon }}</div>
+        <div style="display:flex; align-items:baseline; gap:4px;">
+          <div style="font-family:'Newsreader',serif; font-weight:300; font-size:74px; line-height:.9; color:#37322B;">{{ wxTemp }}</div>
+          <div style="font-family:'Newsreader',serif; font-size:30px; color:#A39A8C;">°</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <div style="font-size:19px; font-weight:600; color:#4A443B;">{{ wxCond }}</div>
+          <div style="font-size:15px; color:#9A9183;">H:{{ wxHi }}°&nbsp;&nbsp;L:{{ wxLo }}°</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(60,53,46,.07); padding-top:18px;">
+        <sc-for list="{{ forecast }}" as="f" hint-placeholder-count="5">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;">
+            <div style="font-size:13px; font-weight:600; color:#9A9183;">{{ f.day }}</div>
+            <div>{{ f.el }}</div>
+            <div style="display:flex; align-items:baseline; gap:5px;">
+              <div style="font-size:16px; font-weight:700; color:#4A443B;">{{ f.hi }}°</div>
+              <div style="font-size:14px; color:#B3AB9D;">{{ f.lo }}°</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- Photo slideshow -->
+    <div style="position:relative; flex:1; min-height:0; border-radius:30px; overflow:hidden; box-shadow:0 1px 2px rgba(60,53,46,.04), 0 14px 36px rgba(60,53,46,.05); background:#E7E2D8;">
+      <div style="position:absolute; inset:0; opacity:{{ opA0 }}; transition:opacity 1.3s ease;"><image-slot id="kdash-A-0" shape="rect" placeholder="Drop a family photo"></image-slot></div>
+      <div style="position:absolute; inset:0; opacity:{{ opA1 }}; transition:opacity 1.3s ease;"><image-slot id="kdash-A-1" shape="rect" placeholder="Drop a vacation photo"></image-slot></div>
+      <div style="position:absolute; inset:0; opacity:{{ opA2 }}; transition:opacity 1.3s ease;"><image-slot id="kdash-A-2" shape="rect" placeholder="Drop a favorite moment"></image-slot></div>
+      <div style="position:absolute; left:24px; bottom:22px; display:flex; gap:8px; z-index:5;">
+        <div style="width:9px; height:9px; border-radius:50%; background:{{ dotA0 }}; box-shadow:0 1px 3px rgba(0,0,0,.3);"></div>
+        <div style="width:9px; height:9px; border-radius:50%; background:{{ dotA1 }}; box-shadow:0 1px 3px rgba(0,0,0,.3);"></div>
+        <div style="width:9px; height:9px; border-radius:50%; background:{{ dotA2 }}; box-shadow:0 1px 3px rgba(0,0,0,.3);"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CALENDAR -->
+  <div style="flex:1; display:flex; flex-direction:column; background:#FCFBF8; border-radius:30px; padding:34px 34px 30px; box-shadow:0 1px 2px rgba(60,53,46,.04), 0 14px 36px rgba(60,53,46,.05); min-width:0;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+      <div>
+        <div style="font-family:'Newsreader',serif; font-size:34px; color:#37322B;">This Week</div>
+        <div style="font-size:16px; color:#9A9183; margin-top:2px; font-weight:500;">{{ weekRange }}</div>
+      </div>
+      <div style="display:flex; gap:20px;">
+        <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:11px; height:11px; border-radius:50%; background:{{ p.color }};"></div>
+            <div style="font-size:15px; color:#5C554A; font-weight:600;">{{ p.name }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:13px; flex:1; min-height:0;">
+      <sc-for list="{{ days }}" as="day" hint-placeholder-count="7">
+        <div style="display:flex; flex-direction:column; min-height:0; border-radius:18px; padding:14px 11px; background:{{ day.colBg }}; border:1px solid {{ day.colBorder }};">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:5px; padding-bottom:12px; margin-bottom:10px; border-bottom:1px solid rgba(60,53,46,.07);">
+            <div style="font-size:12px; font-weight:700; letter-spacing:.09em; color:{{ day.wdColor }};">{{ day.wd }}</div>
+            <div style="width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:{{ day.numBg }}; font-family:'Newsreader',serif; font-size:25px; color:{{ day.numColor }};">{{ day.dnum }}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; overflow:hidden;">
+            <sc-for list="{{ day.events }}" as="ev" hint-placeholder-count="2">
+              <div style="display:flex; gap:8px; align-items:stretch; background:{{ ev.tint }}; border-radius:11px; padding:8px 9px;">
+                <div style="width:4px; border-radius:2px; background:{{ ev.color }}; flex:none;"></div>
+                <div style="display:flex; flex-direction:column; gap:1px; min-width:0;">
+                  <div style="font-size:13px; font-weight:600; color:#9A9183;">{{ ev.time }}</div>
+                  <div style="font-size:15px; font-weight:500; color:#3E382F; line-height:1.2;">{{ ev.title }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { now: new Date(), slideA: 0 };
+
+  componentDidMount() {
+    this._t = setInterval(() => this.setState({ now: new Date() }), 20000);
+    this._s = setInterval(() => this.setState(s => ({ slideA: (s.slideA + 1) % 3 })), 6500);
+  }
+  componentWillUnmount() { clearInterval(this._t); clearInterval(this._s); }
+
+  mkIcon(type, px) {
+    const R = React.createElement;
+    const cc = '#DEE2DB';
+    const u = px / 48;
+    const sun = (size, extra) => R('div', { style: { position: 'absolute', width: size, height: size, borderRadius: '50%', background: 'radial-gradient(circle at 35% 35%, #F4D08C, #E3A047)', boxShadow: '0 0 ' + (size * 0.42) + 'px rgba(227,160,71,.5)', ...extra } });
+    const cloud = (sc, extra) => R('div', { style: { position: 'absolute', width: 34 * sc, height: 22 * sc, ...extra } },
+      R('div', { key: 1, style: { position: 'absolute', bottom: 0, left: 0, width: 34 * sc, height: 13 * sc, borderRadius: 99, background: cc } }),
+      R('div', { key: 2, style: { position: 'absolute', bottom: 5 * sc, left: 3 * sc, width: 15 * sc, height: 15 * sc, borderRadius: '50%', background: cc } }),
+      R('div', { key: 3, style: { position: 'absolute', bottom: 6 * sc, left: 12 * sc, width: 20 * sc, height: 20 * sc, borderRadius: '50%', background: cc } })
+    );
+    const rain = (extra) => R('div', { style: { position: 'absolute', display: 'flex', gap: 4 * u, ...extra } },
+      [0, 1, 2].map(i => R('div', { key: i, style: { width: 2.5 * u, height: 8 * u, borderRadius: 99, background: '#8FA6BE' } })));
+    const box = (kids) => R('div', { style: { position: 'relative', width: px, height: px * 0.86 } }, kids);
+    if (type === 'sun') return box([sun(28 * u, { key: 's', top: 8 * u, left: px / 2 - 14 * u })]);
+    if (type === 'cloud') return box([cloud(1.05 * u, { key: 'c', bottom: 6 * u, left: px / 2 - 18 * u })]);
+    if (type === 'rain') return box([cloud(1 * u, { key: 'c', top: 0, left: px / 2 - 17 * u }), rain({ key: 'r', bottom: 0, left: px / 2 - 9 * u })]);
+    return box([sun(22 * u, { key: 's', top: 0, left: 6 * u }), cloud(1 * u, { key: 'c', bottom: 2 * u, left: px / 2 - 9 * u })]);
+  }
+
+  renderVals() {
+    const n = this.state.now;
+    const h = n.getHours(), m = n.getMinutes();
+    let hr = h % 12; if (hr === 0) hr = 12;
+    const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const mo = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const P = {
+      maya: { name: 'Maya', color: '#7E9472', tint: 'rgba(126,148,114,0.12)' },
+      theo: { name: 'Theo', color: '#6E89A6', tint: 'rgba(110,137,166,0.12)' },
+      iris: { name: 'Iris', color: '#BE8B45', tint: 'rgba(190,139,69,0.14)' },
+      leo:  { name: 'Leo',  color: '#A8728A', tint: 'rgba(168,114,138,0.13)' },
+    };
+    const ev = (k, t, title) => ({ time: t, title, color: P[k].color, tint: P[k].tint });
+
+    const base = [
+      { wd: 'MON', dnum: 22, events: [ev('maya', '9:00', 'Dentist'), ev('leo', '4:30', 'Soccer practice')] },
+      { wd: 'TUE', dnum: 23, events: [ev('iris', '5:00', 'Piano lesson'), ev('theo', '7:00', 'Team dinner')] },
+      { wd: 'WED', dnum: 24, events: [ev('maya', '7:00', 'Yoga'), ev('iris', '11:30', 'Vet — Biscuit'), ev('leo', '4:00', 'Study group')] },
+      { wd: 'THU', dnum: 25, events: [ev('theo', '6:00', 'Flight → Denver'), ev('leo', '7:30', 'Game night')] },
+      { wd: 'FRI', dnum: 26, events: [ev('iris', '12:00', 'Half day'), ev('maya', '8:00', 'Book club')] },
+      { wd: 'SAT', dnum: 27, today: true, events: [ev('maya', '9:00', 'Farmers market'), ev('leo', '10:00', 'Soccer final'), ev('theo', '2:00', 'Home from trip'), ev('iris', '5:00', 'Sleepover @ Ada')] },
+      { wd: 'SUN', dnum: 28, events: [ev('maya', '11:00', 'Family brunch'), ev('theo', '3:00', 'Trip prep')] },
+    ];
+    const days = base.map(d => ({
+      wd: d.wd, dnum: d.dnum, events: d.events,
+      colBg: d.today ? 'rgba(193,122,91,0.05)' : '#FBFAF7',
+      colBorder: d.today ? 'rgba(193,122,91,0.24)' : 'rgba(60,53,46,0.05)',
+      wdColor: d.today ? '#C17A5B' : '#A8A092',
+      numBg: d.today ? '#C17A5B' : 'transparent',
+      numColor: d.today ? '#FFFFFF' : '#4A443B',
+    }));
+
+    const fc = [
+      { day: 'Today', t: 'partly', hi: 78, lo: 61 },
+      { day: 'Sun', t: 'sun', hi: 81, lo: 63 },
+      { day: 'Mon', t: 'cloud', hi: 74, lo: 60 },
+      { day: 'Tue', t: 'rain', hi: 69, lo: 58 },
+      { day: 'Wed', t: 'partly', hi: 75, lo: 59 },
+    ];
+    const forecast = fc.map(f => ({ day: f.day, hi: f.hi, lo: f.lo, el: this.mkIcon(f.t, 44) }));
+
+    const sel = (slide, i) => slide === i ? 1 : 0;
+    const dot = (slide, i) => slide === i ? '#E8E3DA' : 'rgba(255,255,255,0.45)';
+
+    return {
+      greeting: h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening',
+      timeStr: hr + ':' + String(m).padStart(2, '0'),
+      ampm: h < 12 ? 'AM' : 'PM',
+      dateStr: wd[n.getDay()] + ', ' + mo[n.getMonth()] + ' ' + n.getDate(),
+      people: Object.values(P).map(p => ({ name: p.name, color: p.color })),
+      weekRange: 'June 22 – 28',
+      days,
+      forecast,
+      currentIcon: this.mkIcon('partly', 80),
+      wxTemp: 72, wxCond: 'Partly Cloudy', wxPlace: 'Hillside', wxHi: 78, wxLo: 61,
+      opA0: sel(this.state.slideA, 0), opA1: sel(this.state.slideA, 1), opA2: sel(this.state.slideA, 2),
+      dotA0: dot(this.state.slideA, 0), dotA1: dot(this.state.slideA, 1), dotA2: dot(this.state.slideA, 2),
+    };
+  }
+}
+</script>
+</body>
+</html>

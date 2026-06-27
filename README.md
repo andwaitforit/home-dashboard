@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Home Dashboard
 
-## Getting Started
+A lightweight, self-hosted family wall calendar — a pared-down clone of the
+Skylight Calendar that runs **locally on a Raspberry Pi**. No subscription, no
+cloud account, your data stays on your network.
 
-First, run the development server:
+## Modules
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **📅 Calendar** — Google Calendar agenda across *all* calendars the account
+  can see, including shared/subscribed ones, color-coded per calendar.
+- **🌤️ Weather** — current conditions + 5-day forecast via
+  [Open-Meteo](https://open-meteo.com) (free, no API key).
+- **🖼️ Photos** — a photo screensaver that activates when the display is idle,
+  populated via the **Google Photos Picker** (you pick an album/photos once;
+  the Pi caches and cycles them).
+
+Everything refreshes itself; the screen is meant to be left on a wall.
+
+## Architecture
+
+- **Next.js (App Router)** served by `next start` on the Pi.
+- **Chromium in kiosk mode** points at `http://localhost:3000`.
+- Google OAuth tokens and cached photos live in `./.data` on the Pi — never
+  leave the device.
+- Pure `fetch` to Google/Open-Meteo (no heavy SDKs) to stay light on the Pi.
+
+```
+lib/         google auth, calendar, weather, photos data layers
+app/api/     route handlers (auth, calendar, weather, photos)
+app/         dashboard page + /setup admin page
+components/  Clock, Weather, Calendar, PhotosScreensaver, Dashboard
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 1. Google Cloud setup (one time)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a project at <https://console.cloud.google.com>.
+2. **APIs & Services → Enable APIs** → enable:
+   - **Google Calendar API**
+   - **Google Photos Picker API**
+3. **OAuth consent screen** → External → add your Google account as a **Test
+   user** (keeps the app in testing; no verification needed for personal use).
+4. **Credentials → Create Credentials → OAuth client ID → Web application**:
+   - Authorized redirect URI: `http://localhost:3000/api/auth/google/callback`
+   - (Add your Pi's LAN URL too if you'll open `/setup` from another device,
+     e.g. `http://192.168.1.50:3000/api/auth/google/callback`, and set
+     `APP_URL` to match.)
+5. Copy the **Client ID** and **Client secret**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> Note: Since March 2025 Google removed broad Photos read scopes. The Picker
+> API is the supported path — you re-pick when you want to change the photo set.
 
-## Learn More
+## 2. Configure
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cp .env.example .env.local
+# edit .env.local: paste GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET,
+# set your WEATHER_LAT / WEATHER_LON / WEATHER_LOCATION_NAME / TIMEZONE
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 3. Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run build
+npm run start        # serves on http://localhost:3000
+```
 
-## Deploy on Vercel
+Open <http://localhost:3000/setup>, click **Connect Google**, approve, then
+**Choose photos from Google Photos**.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 4. Run it on the Raspberry Pi
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Install Node 20+ and Chromium, then:
+
+```bash
+git clone <this-repo> ~/home-dash && cd ~/home-dash
+npm install && npm run build
+cp .env.example .env.local   # fill in credentials
+```
+
+### Keep the server running (systemd)
+
+`/etc/systemd/system/home-dash.service`:
+
+```ini
+[Unit]
+Description=Home Dashboard
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/pi/home-dash
+ExecStart=/usr/bin/npm run start
+Restart=always
+User=pi
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl enable --now home-dash
+```
+
+### Launch Chromium kiosk on boot
+
+See [`scripts/kiosk.sh`](scripts/kiosk.sh) — point an autostart entry or a
+second systemd user service at it. It waits for the server, then opens
+Chromium fullscreen with screen-blanking disabled.
+
+## Configuration reference
+
+All via `.env.local` (see `.env.example`): Google credentials, `APP_URL`,
+weather location/units/timezone, and `SCREENSAVER_AFTER_MS` (idle delay before
+the photo screensaver; `0` disables it).

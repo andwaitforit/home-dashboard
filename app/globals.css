@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
+/* --- Kitchen Dashboard design tokens (warm, light, airy) --- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces */
+  --stone: #efebe3; /* room background */
+  --card: #fcfbf8; /* card surface */
+  --card-alt: #fbfaf7; /* day columns / empty surfaces */
+  --photo-fallback: #e7e2d8;
+
+  /* Ink / text */
+  --ink: #37322b; /* primary */
+  --ink-2: #4a443b; /* secondary */
+  --ink-3: #5c554a;
+  --ink-4: #3e382f; /* event title */
+  --muted: #7c7464;
+  --muted-2: #9a9183;
+  --faint: #a8a092;
+  --faint-2: #a39a8c;
+  --faint-3: #b3ab9d;
+
+  /* Accent (terracotta) */
+  --accent: #c17a5b;
+  --accent-tint: rgba(193, 122, 91, 0.05);
+  --accent-border: rgba(193, 122, 91, 0.24);
+
+  /* Hairlines + shadow */
+  --hairline: rgba(60, 53, 46, 0.07);
+  --hairline-soft: rgba(60, 53, 46, 0.05);
+  --card-shadow: 0 1px 2px rgba(60, 53, 46, 0.04), 0 14px 36px rgba(60, 53, 46, 0.05);
+
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-stone: var(--stone);
+  --color-card: var(--card);
+  --color-card-alt: var(--card-alt);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  background: var(--stone);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+/* Kiosk display: no scrollbars, no text selection, no touch callout. */
+.kiosk {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.kiosk.hide-cursor * {
+  cursor: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
